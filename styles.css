@@ -249,7 +249,7 @@ h2{font-size:clamp(2.35rem,7.4vw,5.4rem)}
 
   .hero{grid-template-columns:1fr;min-height:0}
   .hero-text{padding-block:clamp(2.2rem,8vw,3.5rem)}
-  .hero-photo{min-height:0;aspect-ratio:4/5;max-height:78svh}
+  .hero-photo{min-height:0;height:min(125vw,78svh)}
 
   .board{grid-template-columns:repeat(2,minmax(0,1fr))}
   .board-col:last-child{grid-column:1/-1}
