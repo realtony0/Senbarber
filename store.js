@@ -3,13 +3,13 @@
    ------------------------------------------------------------
    Les données sont stockées sur Supabase : réservations et comptes
    sont partagés entre TOUS les appareils (clients + salon).
-   La clé ci-dessous est la clé "anon" PUBLIQUE (sans danger).
+   La clé ci-dessous est la clé "publishable" PUBLIQUE (sans danger).
    Les PIN et mots de passe sont hachés côté serveur (bcrypt) et
    ne transitent jamais en clair dans la base.
    ============================================================ */
 
-const SUPABASE_URL = 'https://dewnediinhuqyhjttzfk.supabase.co';
-const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRld25lZGlpbmh1cXloanR0emZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwOTc3NjUsImV4cCI6MjEwNzY3Mzc2NX0.28j4fBhFuzIjSFxmb-eJ847f8u91fNCkZY8RgZiVt2I';
+const SUPABASE_URL = 'https://gsvjomqhjzihituoxyev.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_9cR7Q0c2LYTuraXj-NS2zA_I3YgVZyG';
 
 const CK = 'sb_client';  // session client  { id, name, phone }
 const SK = 'sb_staff';   // session staff   { token, name, role }

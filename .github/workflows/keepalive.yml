@@ -16,7 +16,7 @@ jobs:
       - name: Ping Supabase (RPC login_client)
         run: |
           CODE=$(curl -s -o /dev/null -w "%{http_code}" \
-            -X POST "https://dewnediinhuqyhjttzfk.supabase.co/rest/v1/rpc/login_client" \
+            -X POST "https://gsvjomqhjzihituoxyev.supabase.co/rest/v1/rpc/login_client" \
             -H "apikey: ${ANON}" \
             -H "Authorization: Bearer ${ANON}" \
             -H "Content-Type: application/json" \
@@ -29,4 +29,4 @@ jobs:
             echo "⚠️ Réponse inattendue ($CODE) — à surveiller."
           fi
         env:
-          ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRld25lZGlpbmh1cXloanR0emZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwOTc3NjUsImV4cCI6MjEwNzY3Mzc2NX0.28j4fBhFuzIjSFxmb-eJ847f8u91fNCkZY8RgZiVt2I
+          ANON: sb_publishable_9cR7Q0c2LYTuraXj-NS2zA_I3YgVZyG

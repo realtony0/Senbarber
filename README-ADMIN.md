@@ -38,17 +38,15 @@ Les comptes et réservations sont stockés sur **Supabase**. Une réservation fa
 sur le téléphone d'un client apparaît **immédiatement** dans l'espace du coiffeur
 concerné et dans celui du gérant, sur **n'importe quel appareil**.
 
-- Projet Supabase : `dewnediinhuqyhjttzfk`
-- Le site utilise uniquement la **clé anon (publique)**. Les PIN et mots de passe
+- Projet Supabase : `gsvjomqhjzihituoxyev` (« 221senbarber », compte mmbtechsn)
+- Le site utilise uniquement la **clé publique (publishable)**. Les PIN et mots de passe
   sont hachés côté serveur (bcrypt via `pgcrypto`) et ne sont jamais lisibles.
 - L'accès direct aux tables est bloqué (RLS) : tout passe par des fonctions
   sécurisées (`register_client`, `login_client`, `create_booking`,
   `staff_login`, `staff_bookings`, etc.).
 
 ### 🔐 Sécurité — à faire
-1. **Régénérer** la clé `service_role` et le *access token* Supabase (ils ont été
-   partagés pendant la mise en place). La clé anon peut rester.
-2. **Changer les mots de passe** du personnel avant l'ouverture au public
+1. **Changer les mots de passe** du personnel avant l'ouverture au public
    (voir ci-dessous).
 
 ### Changer un mot de passe du personnel
