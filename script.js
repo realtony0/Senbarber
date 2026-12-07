@@ -1,69 +1,40 @@
-// ===== Year =====
+/* 221 SEN BARBER — page d'accueil */
+
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// ===== Nav scroll state =====
-const nav = document.getElementById('nav');
-const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
-onScroll();
-window.addEventListener('scroll', onScroll, { passive: true });
+/* Menu mobile */
+const menuBtn = document.getElementById('menuBtn');
+const topNav = document.getElementById('topNav');
+function setMenu(open) {
+  topNav.classList.toggle('open', open);
+  menuBtn.classList.toggle('open', open);
+  menuBtn.setAttribute('aria-expanded', open);
+  menuBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+}
+menuBtn.addEventListener('click', () => setMenu(!topNav.classList.contains('open')));
+topNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
-// ===== Mobile menu =====
-const burger = document.getElementById('burger');
-const navLinks = document.getElementById('navLinks');
-burger.addEventListener('click', () => {
-  burger.classList.toggle('open');
-  navLinks.classList.toggle('open');
-});
-navLinks.querySelectorAll('a').forEach(a =>
+/* « Réserver avec Bocar » : le coiffeur est déjà choisi en arrivant sur le compte */
+document.querySelectorAll('a[data-barber]').forEach(a => {
   a.addEventListener('click', () => {
-    burger.classList.remove('open');
-    navLinks.classList.remove('open');
-  })
-);
-
-// ===== Reveal on scroll =====
-const revealTargets = document.querySelectorAll(
-  '.section-head, .service-card, .barber, .g-item, .about-media, .about-text, .contact-left, .contact-right'
-);
-revealTargets.forEach((el, i) => {
-  el.classList.add('reveal');
-  el.style.transitionDelay = (i % 6) * 60 + 'ms';
-});
-const io = new IntersectionObserver(
-  entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
-  { threshold: 0.12 }
-);
-revealTargets.forEach(el => io.observe(el));
-
-// ===== Price tabs =====
-const tabs = document.querySelectorAll('.tab');
-const panels = document.querySelectorAll('.price-panel');
-tabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    tabs.forEach(t => t.classList.remove('active'));
-    panels.forEach(p => p.classList.remove('active'));
-    tab.classList.add('active');
-    document.querySelector(`.price-panel[data-panel="${tab.dataset.tab}"]`).classList.add('active');
+    localStorage.setItem('sb_pending_booking', JSON.stringify({ barber: a.dataset.barber }));
   });
 });
 
-// ===== Booking form -> Espace client (compte.html) =====
-const form = document.getElementById('bookForm');
-form.addEventListener('submit', e => {
+/* Formulaire de réservation → compte client (compte.html) */
+const dateInput = document.getElementById('f-date');
+const now = new Date();
+const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+dateInput.min = todayIso;
+
+document.getElementById('bookForm').addEventListener('submit', e => {
   e.preventDefault();
-  const pending = {
+  localStorage.setItem('sb_pending_booking', JSON.stringify({
     barber: document.getElementById('f-barber').value,
     service: document.getElementById('f-service').value,
-    date: document.getElementById('f-date').value,
+    date: dateInput.value,
     time: document.getElementById('f-time').value,
-  };
-  localStorage.setItem('sb_pending_booking', JSON.stringify(pending));
+  }));
   window.location.href = 'compte.html';
 });
-
-// ===== Default date = today =====
-const dateInput = document.getElementById('f-date');
-if (dateInput) {
-  const t = new Date();
-  dateInput.min = t.toISOString().split('T')[0];
-}

@@ -92,8 +92,8 @@ function fail(err) {
   if (/Session invalide/i.test(m)) { S.staffLogout(); location.reload(); return; }
   const a = $('dashError');
   a.textContent = /Could not find the function|schema cache/i.test(m)
-    ? "⚠️ La partie gestion n'est pas encore activée sur la base de données."
-    : '⚠️ ' + (m || 'Service momentanément indisponible. Vérifiez votre connexion et réessayez.');
+    ? "La partie gestion n'est pas encore activée sur la base de données."
+    : (m || 'Service momentanément indisponible. Vérifiez votre connexion et réessayez.');
   a.classList.add('show');
 }
 
@@ -137,6 +137,7 @@ function periodLabel() {
   if (names[PERIOD.key]) return names[PERIOD.key];
   return PERIOD.from === PERIOD.to ? 'le ' + fmtShort(PERIOD.from) : 'du ' + fmtShort(PERIOD.from) + ' au ' + fmtShort(PERIOD.to);
 }
+function whenTag() { return ` <span class="when">${esc(periodLabel())}</span>`; }
 async function setPeriod(key, from, to) {
   if (key !== 'custom') [from, to] = periodRange(key);
   if (from > to) [from, to] = [to, from];
@@ -173,7 +174,7 @@ async function loadBookings() {
     DATA.bookings = bookings; DATA.clients = clients;
     renderStats(); renderBookings(); renderClients();
   } catch (err) {
-    $('bookingsBody').innerHTML = '<tr><td colspan="6"><p class="empty">⚠️ Service momentanément indisponible. Vérifiez votre connexion et réessayez.</p></td></tr>';
+    $('bookingsBody').innerHTML = '<tr><td colspan="6"><p class="empty">Service momentanément indisponible. Vérifiez votre connexion et réessayez.</p></td></tr>';
     fail(err);
   }
 }
@@ -261,25 +262,24 @@ function renderCuts() {
   const manager = S.isManager();
   const fb = manager ? $('f-cut-barber').value : '';
   const rows = fb ? DATA.cuts.filter(c => c.barber === fb) : DATA.cuts;
-  $('cutsTitle').textContent = (manager ? 'Coupes — ' : 'Mes coupes — ') + periodLabel();
+  $('cutsTitle').innerHTML = (manager ? 'Coupes' : 'Mes coupes') + whenTag();
 
   const body = $('cutsBody'), foot = $('cutsFoot');
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="4"><p class="empty">Aucune coupe notée sur cette période.</p></td></tr>';
+    body.innerHTML = '<tr><td colspan="3"><p class="empty">Aucune coupe notée sur cette période.</p></td></tr>';
     foot.innerHTML = '';
     return;
   }
   body.innerHTML = rows.map(c => {
     const canDel = manager || isToday(c.createdAt);
-    const who = [c.barber, c.clientName].filter(Boolean).map(esc).join(' · ');
+    const who = [c.barber, c.clientName, fmtDay(c.date)].filter(Boolean).map(esc).join(' · ');
     return `<tr>
-      <td><span class="cname">${esc(c.service)}</span><span class="s2">${who}</span></td>
-      <td>${esc(fmtDay(c.date))}<span class="s2"><span class="pill ${payClass(c.pay)}">${esc(c.pay)}</span></span></td>
+      <td><span class="cname">${esc(c.service)}</span><span class="s2">${who}</span><span class="s2"><span class="pill ${payClass(c.pay)}">${esc(c.pay)}</span></span></td>
       <td class="num">${money(c.amount)}${c.tip ? `<span class="s2 tip">+ ${money(c.tip)} pourboire</span>` : ''}</td>
-      <td class="act">${canDel ? `<button class="del" data-id="${c.id}" title="Supprimer">🗑</button>` : ''}</td>
+      <td class="act">${canDel ? `<button class="del" data-id="${c.id}" title="Supprimer" aria-label="Supprimer">×</button>` : ''}</td>
     </tr>`;
   }).join('');
-  foot.innerHTML = `<tr><td colspan="2">Total · ${rows.length} coupe${rows.length > 1 ? 's' : ''}</td>
+  foot.innerHTML = `<tr><td>Total · ${rows.length} coupe${rows.length > 1 ? 's' : ''}</td>
     <td class="num">${money(sum(rows, 'amount'))}<span class="s2 tip">+ ${money(sum(rows, 'tip'))} pourboires</span></td><td></td></tr>`;
 
   body.querySelectorAll('button.del').forEach(btn => {
@@ -317,23 +317,23 @@ $('expForm').addEventListener('submit', async e => {
 function renderExpenses() {
   const manager = S.isManager();
   const rows = DATA.expenses;
-  $('expTitle').textContent = (manager ? 'Dépenses — ' : 'Dépenses que j\'ai notées — ') + periodLabel();
+  $('expTitle').innerHTML = (manager ? 'Dépenses' : 'Mes dépenses notées') + whenTag();
   const body = $('expBody'), foot = $('expFoot');
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="4"><p class="empty">Aucune dépense notée sur cette période.</p></td></tr>';
+    body.innerHTML = '<tr><td colspan="3"><p class="empty">Aucune dépense notée sur cette période.</p></td></tr>';
     foot.innerHTML = '';
     return;
   }
   body.innerHTML = rows.map(x => {
     const canDel = manager || isToday(x.createdAt);
+    const meta = [x.category, x.createdBy ? 'noté par ' + x.createdBy : '', fmtDay(x.date)].filter(Boolean).map(esc).join(' · ');
     return `<tr>
-      <td><span class="cname">${esc(x.label)}</span><span class="s2">${esc(x.category)}${x.createdBy ? ' · noté par ' + esc(x.createdBy) : ''}</span></td>
-      <td>${esc(fmtDay(x.date))}</td>
+      <td><span class="cname">${esc(x.label)}</span><span class="s2">${meta}</span></td>
       <td class="num">${money(x.amount)}</td>
-      <td class="act">${canDel ? `<button class="del" data-id="${x.id}" title="Supprimer">🗑</button>` : ''}</td>
+      <td class="act">${canDel ? `<button class="del" data-id="${x.id}" title="Supprimer" aria-label="Supprimer">×</button>` : ''}</td>
     </tr>`;
   }).join('');
-  foot.innerHTML = `<tr><td colspan="2">Total · ${rows.length} dépense${rows.length > 1 ? 's' : ''}</td>
+  foot.innerHTML = `<tr><td>Total · ${rows.length} dépense${rows.length > 1 ? 's' : ''}</td>
     <td class="num">${money(sum(rows, 'amount'))}</td><td></td></tr>`;
 
   body.querySelectorAll('button.del').forEach(btn => {
@@ -351,7 +351,7 @@ function renderComptes() {
   const manager = S.isManager();
   const cuts = DATA.cuts, exps = DATA.expenses;
   const rec = sum(cuts, 'amount'), tips = sum(cuts, 'tip'), dep = sum(exps, 'amount');
-  $('cptTitle').textContent = (manager ? 'Comptes — ' : 'Mes comptes — ') + periodLabel();
+  $('cptTitle').innerHTML = (manager ? 'Comptes' : 'Mes comptes') + whenTag();
 
   /* bilan (gérant) */
   $('balanceBox').classList.toggle('hidden', !manager);
@@ -452,7 +452,7 @@ function renderBookings() {
     const barberCell = manager
       ? `<select class="bb" data-id="${b.id}">${BOOK_BARBERS.map(x => `<option${x === b.barber ? ' selected' : ''}>${x}</option>`).join('')}</select>`
       : esc(b.barber);
-    const delCell = manager ? `<button class="del" data-id="${b.id}" title="Supprimer">🗑</button>` : '';
+    const delCell = manager ? `<button class="del" data-id="${b.id}" title="Supprimer" aria-label="Supprimer">×</button>` : '';
     return `<tr data-id="${b.id}">
       <td><div class="cname">${esc(b.clientName)}</div><div class="cphone"><a href="tel:${esc(b.clientPhone)}" style="color:inherit">${esc(b.clientPhone)}</a></div></td>
       <td>${esc(b.service)}${b.note ? `<div class="cphone">${esc(b.note)}</div>` : ''}</td>

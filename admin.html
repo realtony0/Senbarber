@@ -4,20 +4,20 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Gestion — 221 SEN BARBER</title>
-<meta name="theme-color" content="#0a0a0a" />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="assets/icon.png" />
 <meta name="robots" content="noindex" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="app.css?v=4" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="app.css?v=6" />
 </head>
 <body>
 
 <header class="topbar">
   <a href="index.html" class="brand">
-    <span class="brand-mark">221</span>
-    <span class="brand-name">SEN<span class="amp">BARBER</span></span>
-    <span class="brand-tag">GESTION</span>
+    <img src="assets/logo-mark.webp" alt="221 Sen Barber" width="640" height="128" />
+    <span class="brand-tag">Gestion</span>
   </a>
   <div class="topbar-right">
     <a href="index.html">← Site</a>
@@ -52,7 +52,7 @@
 <!-- TABLEAU DE BORD -->
 <main class="wrap" id="dashView" style="display:none">
   <p class="eyebrow" id="dashEyebrow">Gestion</p>
-  <h2 id="dashTitle" style="font-size:2.4rem;margin-bottom:1.2rem">Comptes du salon</h2>
+  <h2 id="dashTitle" style="font-size:clamp(1.8rem,6vw,2.6rem);margin-bottom:1.2rem">Comptes du salon</h2>
 
   <div class="alert alert-error" id="dashError"></div>
 
@@ -144,7 +144,7 @@
     <div class="table-wrap">
       <table class="tight">
         <thead>
-          <tr><th>Prestation</th><th>Jour</th><th class="num">Montant</th><th></th></tr>
+          <tr><th>Prestation</th><th class="num">Montant</th><th></th></tr>
         </thead>
         <tbody id="cutsBody"></tbody>
         <tfoot id="cutsFoot"></tfoot>
@@ -194,7 +194,7 @@
     <div class="table-wrap">
       <table class="tight">
         <thead>
-          <tr><th>Dépense</th><th>Jour</th><th class="num">Montant</th><th></th></tr>
+          <tr><th>Dépense</th><th class="num">Montant</th><th></th></tr>
         </thead>
         <tbody id="expBody"></tbody>
         <tfoot id="expFoot"></tfoot>
@@ -206,7 +206,7 @@
   <section id="panel-comptes" class="hidden">
     <div class="list-head">
       <h3 id="cptTitle">Comptes</h3>
-      <button class="btn btn-ghost btn-sm hidden" id="exportBtn">⬇ Exporter (Excel)</button>
+      <button class="btn btn-ghost btn-sm hidden" id="exportBtn">Exporter vers Excel</button>
     </div>
 
     <div class="balance hidden" id="balanceBox">
@@ -259,7 +259,7 @@
   <!-- ============ RÉSERVATIONS ============ -->
   <section id="panel-rdv" class="hidden">
     <div class="filters">
-      <input type="search" id="f-search" placeholder="🔎 Rechercher un client…" />
+      <input type="search" id="f-search" placeholder="Rechercher un client…" />
       <select id="f-barber">
         <option value="">Tous les coiffeurs</option>
         <option>Bocar</option><option>Do</option><option>Vito</option><option>Peu importe</option>
@@ -293,10 +293,10 @@
     </div>
   </section>
 
-  <p class="note-hint">🔒 Données enregistrées en ligne — visibles sur tous les appareils du salon.</p>
+  <p class="note-hint">Les données sont enregistrées en ligne et visibles sur tous les appareils du salon.</p>
 </main>
 
-<script src="store.js?v=5"></script>
-<script src="admin.js?v=4"></script>
+<script src="store.js?v=6"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>
