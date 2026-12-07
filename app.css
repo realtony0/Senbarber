@@ -120,8 +120,78 @@ td select{padding:.4rem .6rem;font-size:.82rem;width:auto}
 .note-hint{color:var(--muted);font-size:.85rem;text-align:center;margin-top:1.4rem}
 .note-hint a{color:var(--gold)}
 
+/* ===== GESTION : cahier, dépenses, comptes ===== */
+.adm-tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.adm-tabs::-webkit-scrollbar{display:none}
+.adm-tabs button{white-space:nowrap;flex:none}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:.3rem;vertical-align:middle}
+
+/* période */
+.period{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.chips{display:flex;gap:.45rem;flex-wrap:wrap}
+.chips button{background:#0d0c0a;border:1px solid var(--line);color:var(--muted);font-family:'Oswald';font-weight:400;font-size:.82rem;letter-spacing:.05em;padding:.45rem .85rem;border-radius:999px;cursor:pointer;transition:all .2s}
+.chips button:hover{color:var(--cream);border-color:rgba(255,255,255,.25)}
+.chips button.active{background:var(--gold);border-color:var(--gold);color:#0a0a0a;font-weight:500}
+.period-dates{display:flex;align-items:center;gap:.5rem;color:var(--muted)}
+.period-dates input{width:auto;padding:.45rem .6rem;font-size:.85rem}
+
+/* chiffres : montants plus compacts */
+.stat b{font-size:clamp(1.5rem,4.6vw,2.2rem);white-space:nowrap}
+
+/* formulaires de saisie */
+.entry{margin-bottom:1.8rem}
+.entry h3{font-size:1.5rem;margin-bottom:1.1rem}
+.entry form label{margin-bottom:.85rem}
+.lbl{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-bottom:.95rem}
+.seg button{background:#0d0c0a;border:1px solid var(--line);color:var(--muted);font-family:'Oswald';font-weight:400;font-size:.9rem;padding:.75rem .4rem;border-radius:10px;cursor:pointer;transition:all .2s}
+.seg button.active{border-color:var(--gold);color:var(--gold);background:rgba(201,162,75,.1);font-weight:500}
+
+/* titres de listes */
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.9rem}
+.list-head h3{font-size:1.5rem}
+.list-head select{width:auto;padding:.5rem .7rem;font-size:.85rem}
+h4.sec{font-size:1.15rem;color:var(--gold-soft);margin:1.8rem 0 .7rem}
+
+/* tableaux de comptes */
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.num{text-align:right}
+td.tip{color:var(--gold-soft)}
+td.good{color:#a6e3ba}
+td.bad{color:#f0a9b5}
+tfoot td{font-weight:500;background:#0d0c0a;border-top:1px solid rgba(201,162,75,.35);border-bottom:0;color:var(--cream)}
+table.tight{min-width:0}
+.s2{display:block;color:var(--muted);font-size:.8rem;font-weight:300;margin-top:.15rem}
+.s2.tip{color:var(--gold-soft)}
+.s2 .pill{font-size:.64rem;padding:.15rem .5rem}
+td.act{width:1%;padding-left:0}
+.brand-tag{color:var(--muted);font-size:.8rem;letter-spacing:.2em;margin-left:.4rem}
+.topbar-right a,.topbar-right button{white-space:nowrap}
+.empty.sm{padding:.8rem;font-size:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 1.4rem}
+.pill.cash{background:rgba(255,255,255,.06);color:var(--cream);border:1px solid rgba(255,255,255,.16)}
+.pill.wave{background:rgba(29,161,242,.14);color:#8fd0ff;border:1px solid rgba(29,161,242,.4)}
+.pill.om{background:rgba(255,121,0,.14);color:#ffb878;border:1px solid rgba(255,121,0,.4)}
+
+/* bilan : recettes − dépenses = reste */
+.balance{display:flex;align-items:center;gap:.8rem;background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem;flex-wrap:wrap}
+.balance>div{flex:1;min-width:110px}
+.balance span{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.balance b{font-family:'Bebas Neue';font-weight:400;font-size:clamp(1.5rem,4.6vw,2rem);line-height:1.1;white-space:nowrap}
+.balance i{font-style:normal;color:var(--muted);font-size:1.4rem}
+.balance .res b{color:#a6e3ba}
+.balance .res.neg b{color:#f0a9b5}
+
 @media(max-width:620px){
   .stats{grid-template-columns:1fr 1fr}
   .row2{grid-template-columns:1fr}
   .welcome{align-items:flex-start;flex-direction:column}
+  .grid2{grid-template-columns:1fr}
+  .entry .row2{grid-template-columns:1fr 1fr;gap:.7rem}
+  .period-dates{width:100%}
+  .period-dates input{flex:1}
+  .balance i{display:none}
+  .brand-tag{display:none}
+  table.tight th,table.tight td{padding:.75rem .7rem}
+  table.tight td.act{padding-left:0}
 }

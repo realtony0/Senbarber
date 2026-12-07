@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Administration — 221 SEN BARBER</title>
+<title>Gestion — 221 SEN BARBER</title>
 <meta name="theme-color" content="#0a0a0a" />
 <meta name="robots" content="noindex" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="app.css?v=2" />
+<link rel="stylesheet" href="app.css?v=4" />
 </head>
 <body>
 
@@ -17,7 +17,7 @@
   <a href="index.html" class="brand">
     <span class="brand-mark">221</span>
     <span class="brand-name">SEN<span class="amp">BARBER</span></span>
-    <span style="color:var(--muted);font-size:.8rem;letter-spacing:.2em;margin-left:.4rem">ADMIN</span>
+    <span class="brand-tag">GESTION</span>
   </a>
   <div class="topbar-right">
     <a href="index.html">← Site</a>
@@ -30,7 +30,7 @@
   <div class="card">
     <p class="eyebrow">Espace réservé</p>
     <h2>Connexion personnel</h2>
-    <p class="sub">Chaque coiffeur accède à ses rendez-vous. Le gérant voit tout le salon.</p>
+    <p class="sub">Chaque coiffeur note ses coupes et ses pourboires. Le gérant voit tous les comptes du salon.</p>
     <div class="alert alert-error" id="admError"></div>
     <form id="adminLoginForm">
       <label>Qui êtes-vous ?
@@ -49,25 +49,215 @@
   </div>
 </main>
 
-<!-- DASHBOARD -->
+<!-- TABLEAU DE BORD -->
 <main class="wrap" id="dashView" style="display:none">
-  <p class="eyebrow" id="dashEyebrow">Tableau de bord</p>
-  <h2 id="dashTitle" style="font-size:2.4rem;margin-bottom:1.4rem">Réservations du salon</h2>
+  <p class="eyebrow" id="dashEyebrow">Gestion</p>
+  <h2 id="dashTitle" style="font-size:2.4rem;margin-bottom:1.2rem">Comptes du salon</h2>
 
-  <div class="stats">
-    <div class="stat"><b id="st-total">0</b><span id="lb-total">Total réservations</span></div>
-    <div class="stat"><b id="st-attente">0</b><span>En attente</span></div>
-    <div class="stat"><b id="st-jour">0</b><span>Aujourd'hui</span></div>
-    <div class="stat"><b id="st-clients">0</b><span id="lb-clients">Clients inscrits</span></div>
+  <div class="alert alert-error" id="dashError"></div>
+
+  <!-- Période (cahier, dépenses, comptes) -->
+  <div class="period" id="periodBar">
+    <div class="chips" id="periodChips">
+      <button data-p="today" class="active">Aujourd'hui</button>
+      <button data-p="yesterday">Hier</button>
+      <button data-p="week">7 jours</button>
+      <button data-p="month">Ce mois</button>
+      <button data-p="lastmonth">Mois dernier</button>
+    </div>
+    <div class="period-dates">
+      <input type="date" id="p-from" aria-label="Du" />
+      <span>→</span>
+      <input type="date" id="p-to" aria-label="Au" />
+    </div>
   </div>
 
-  <div class="adm-tabs">
-    <button id="tabBookings" class="active">Réservations</button>
-    <button id="tabClients">Clients</button>
+  <div class="stats" id="statsRow">
+    <div class="stat"><b id="st-1">0</b><span id="lb-1">Coupes</span></div>
+    <div class="stat"><b id="st-2">0</b><span id="lb-2">Recettes</span></div>
+    <div class="stat"><b id="st-3">0</b><span id="lb-3">Pourboires</span></div>
+    <div class="stat"><b id="st-4">0</b><span id="lb-4">Dépenses</span></div>
   </div>
 
-  <!-- BOOKINGS PANEL -->
-  <section id="panelBookings">
+  <div class="adm-tabs" id="admTabs">
+    <button data-tab="cahier" class="active">Cahier</button>
+    <button data-tab="depenses">Dépenses</button>
+    <button data-tab="comptes">Comptes</button>
+    <button data-tab="rdv">Réservations <i class="dot hidden" id="rdvDot"></i></button>
+    <button data-tab="clients">Clients</button>
+  </div>
+
+  <!-- ============ CAHIER DES COUPES ============ -->
+  <section id="panel-cahier">
+    <div class="card entry">
+      <h3>Noter une coupe</h3>
+      <div class="alert alert-ok" id="cutOk"></div>
+      <div class="alert alert-error" id="cutError"></div>
+      <form id="cutForm">
+        <div class="row2">
+          <label id="c-barber-wrap">Coiffeur
+            <select id="c-barber">
+              <option value="">— Choisir —</option>
+              <option>Bocar</option><option>Do</option><option>Vito</option>
+            </select>
+          </label>
+          <label>Prestation
+            <select id="c-service" required></select>
+          </label>
+        </div>
+        <label id="c-other-wrap" class="hidden">Préciser la prestation
+          <input type="text" id="c-other" placeholder="Ex. Coupe + barbe + shampoing" maxlength="80" />
+        </label>
+        <div class="row2">
+          <label>Montant payé (F)
+            <input type="number" id="c-amount" inputmode="numeric" min="0" step="5" placeholder="6000" required />
+          </label>
+          <label>Pourboire (F)
+            <input type="number" id="c-tip" inputmode="numeric" min="0" step="5" placeholder="0" />
+          </label>
+        </div>
+        <div class="lbl">Paiement</div>
+        <div class="seg" id="c-pay">
+          <button type="button" class="active" data-v="Espèces">Espèces</button>
+          <button type="button" data-v="Wave">Wave</button>
+          <button type="button" data-v="Orange Money">Orange Money</button>
+        </div>
+        <div class="row2">
+          <label>Client (facultatif)
+            <input type="text" id="c-client" placeholder="Nom du client" maxlength="60" />
+          </label>
+          <label>Jour
+            <input type="date" id="c-date" required />
+          </label>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full">Enregistrer la coupe</button>
+      </form>
+    </div>
+
+    <div class="list-head">
+      <h3 id="cutsTitle">Coupes</h3>
+      <select id="f-cut-barber">
+        <option value="">Tous les coiffeurs</option>
+        <option>Bocar</option><option>Do</option><option>Vito</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table class="tight">
+        <thead>
+          <tr><th>Prestation</th><th>Jour</th><th class="num">Montant</th><th></th></tr>
+        </thead>
+        <tbody id="cutsBody"></tbody>
+        <tfoot id="cutsFoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ DÉPENSES ============ -->
+  <section id="panel-depenses" class="hidden">
+    <div class="card entry">
+      <h3>Noter une dépense</h3>
+      <div class="alert alert-ok" id="expOk"></div>
+      <div class="alert alert-error" id="expError"></div>
+      <form id="expForm">
+        <div class="row2">
+          <label>Quoi ?
+            <input type="text" id="e-label" placeholder="Ex. Lames, électricité, loyer…" maxlength="80" required />
+          </label>
+          <label>Catégorie
+            <select id="e-category">
+              <option>Produits &amp; consommables</option>
+              <option>Matériel</option>
+              <option>Loyer</option>
+              <option>Électricité / Eau</option>
+              <option>Internet / Téléphone</option>
+              <option>Salaires &amp; avances</option>
+              <option>Transport</option>
+              <option>Repas</option>
+              <option>Entretien / Réparations</option>
+              <option>Autre</option>
+            </select>
+          </label>
+        </div>
+        <div class="row2">
+          <label>Montant (F)
+            <input type="number" id="e-amount" inputmode="numeric" min="0" step="5" placeholder="3000" required />
+          </label>
+          <label>Jour
+            <input type="date" id="e-date" required />
+          </label>
+        </div>
+        <button type="submit" class="btn btn-gold btn-full">Enregistrer la dépense</button>
+      </form>
+    </div>
+
+    <div class="list-head"><h3 id="expTitle">Dépenses</h3></div>
+    <div class="table-wrap">
+      <table class="tight">
+        <thead>
+          <tr><th>Dépense</th><th>Jour</th><th class="num">Montant</th><th></th></tr>
+        </thead>
+        <tbody id="expBody"></tbody>
+        <tfoot id="expFoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ COMPTES ============ -->
+  <section id="panel-comptes" class="hidden">
+    <div class="list-head">
+      <h3 id="cptTitle">Comptes</h3>
+      <button class="btn btn-ghost btn-sm hidden" id="exportBtn">⬇ Exporter (Excel)</button>
+    </div>
+
+    <div class="balance hidden" id="balanceBox">
+      <div><span>Recettes</span><b id="bl-rec">0 F</b></div>
+      <i>−</i>
+      <div><span>Dépenses</span><b id="bl-dep">0 F</b></div>
+      <i>=</i>
+      <div class="res"><span>Reste</span><b id="bl-net">0 F</b></div>
+    </div>
+
+    <h4 class="sec">Par coiffeur</h4>
+    <div class="table-wrap">
+      <table class="tight">
+        <thead><tr><th>Coiffeur</th><th class="num">Coupes</th><th class="num">Recettes</th><th class="num">Pourboires</th></tr></thead>
+        <tbody id="cptBarbers"></tbody>
+        <tfoot id="cptBarbersFoot"></tfoot>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h4 class="sec">Par moyen de paiement</h4>
+        <div class="table-wrap">
+          <table class="tight">
+            <thead><tr><th>Paiement</th><th class="num">Coupes</th><th class="num">Montant</th></tr></thead>
+            <tbody id="cptPay"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="cptCatWrap">
+        <h4 class="sec" id="cptCatTitle">Dépenses par catégorie</h4>
+        <div class="table-wrap">
+          <table class="tight">
+            <thead><tr><th>Catégorie</th><th class="num">Montant</th></tr></thead>
+            <tbody id="cptCat"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h4 class="sec">Jour par jour</h4>
+    <div class="table-wrap">
+      <table class="tight">
+        <thead><tr><th>Jour</th><th class="num">Coupes</th><th class="num">Recettes</th><th class="num">Pourboires</th><th class="num" id="thDayDep">Dépenses</th><th class="num" id="thDayNet">Reste</th></tr></thead>
+        <tbody id="cptDays"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ RÉSERVATIONS ============ -->
+  <section id="panel-rdv" class="hidden">
     <div class="filters">
       <input type="search" id="f-search" placeholder="🔎 Rechercher un client…" />
       <select id="f-barber">
@@ -88,10 +278,11 @@
         <tbody id="bookingsBody"></tbody>
       </table>
     </div>
+    <p class="note-hint">Astuce : passez un rendez-vous en « Terminé » pour le noter directement dans le cahier.</p>
   </section>
 
-  <!-- CLIENTS PANEL -->
-  <section id="panelClients" class="hidden">
+  <!-- ============ CLIENTS ============ -->
+  <section id="panel-clients" class="hidden">
     <div class="table-wrap">
       <table>
         <thead>
@@ -102,10 +293,10 @@
     </div>
   </section>
 
-  <p class="note-hint">🔒 Données partagées en temps réel (Supabase) — visibles sur tous les appareils du salon.</p>
+  <p class="note-hint">🔒 Données enregistrées en ligne — visibles sur tous les appareils du salon.</p>
 </main>
 
-<script src="store.js?v=2"></script>
-<script src="admin.js?v=3"></script>
+<script src="store.js?v=4"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>

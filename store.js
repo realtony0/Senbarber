@@ -105,9 +105,38 @@ async function deleteBooking(id) {
   return rpc('delete_booking', { p_token: _token(), p_id: id });
 }
 
+/* ===================== GESTION : cahier des coupes + dépenses ===================== */
+async function addCut({ barber, client, service, amount, tip, pay, date, note }) {
+  return rpc('add_cut', {
+    p_token: _token(), p_barber: barber || '', p_client: client || '', p_service: service,
+    p_amount: amount, p_tip: tip || 0, p_pay: pay, p_date: date, p_note: note || '',
+  });
+}
+async function listCuts(from, to) {
+  if (!_token()) return [];
+  return (await rpc('list_cuts', { p_token: _token(), p_from: from, p_to: to })) || [];
+}
+async function deleteCut(id) {
+  return rpc('delete_cut', { p_token: _token(), p_id: id });
+}
+async function addExpense({ label, category, amount, date, note }) {
+  return rpc('add_expense', {
+    p_token: _token(), p_label: label, p_category: category,
+    p_amount: amount, p_date: date, p_note: note || '',
+  });
+}
+async function listExpenses(from, to) {
+  if (!_token()) return [];
+  return (await rpc('list_expenses', { p_token: _token(), p_from: from, p_to: to })) || [];
+}
+async function deleteExpense(id) {
+  return rpc('delete_expense', { p_token: _token(), p_id: id });
+}
+
 window.SBStore = {
   registerClient, loginClient, currentClient, logoutClient,
   createBooking, myBookings,
   staffList, staffLogin, currentStaff, staffLogout, isManager,
   staffBookings, staffClients, setBookingStatus, setBookingBarber, deleteBooking,
+  addCut, listCuts, deleteCut, addExpense, listExpenses, deleteExpense,
 };

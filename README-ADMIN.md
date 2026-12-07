@@ -1,21 +1,35 @@
-# 221 SEN BARBER — Comptes clients & Page admin
+# 221 SEN BARBER — Gestion du salon, comptes clients & réservations
 
 ## Accès
 - **Espace client** : `compte.html` (inscription / connexion avec téléphone + PIN 6 chiffres, réservation, suivi).
-- **Espaces personnel** : `admin.html` — chacun choisit son espace et entre son mot de passe.
+- **Gestion du salon** : `admin.html` — chacun choisit son espace et entre son mot de passe.
 
 ### Comptes du personnel (mots de passe par défaut — À CHANGER)
 | Espace | Accès | Mot de passe |
 |---|---|---|
-| **Gérant** | voit TOUT le salon, assigne/supprime | `gerant221` |
-| **Bocar** | voit uniquement SES rendez-vous | `bocar221` |
-| **Do** | voit uniquement SES rendez-vous | `do221` |
-| **Vito** | voit uniquement SES rendez-vous | `vito221` |
+| **Gérant** | voit TOUT le salon : coupes, pourboires, dépenses, comptes | `gerant221` |
+| **Bocar** | note et voit uniquement SES coupes / pourboires / rendez-vous | `bocar221` |
+| **Do** | idem | `do221` |
+| **Vito** | idem | `vito221` |
 
-- Un **coiffeur** ne voit que les réservations qui lui sont assignées + ses clients, et peut changer leur statut.
-- Le **gérant** voit toutes les réservations, peut **réassigner** un rendez-vous à un autre coiffeur, changer les statuts et supprimer.
+## 📒 Gestion (remplace le cahier)
+Onglets de `admin.html` :
+- **Cahier** — chaque coupe : coiffeur, prestation (le tarif se remplit tout seul, modifiable),
+  montant payé, **pourboire**, moyen de paiement (Espèces / Wave / Orange Money), client (facultatif), jour.
+- **Dépenses** — tout ce que le salon paie : quoi, catégorie, montant, jour.
+- **Comptes** — sur la période choisie (aujourd'hui, hier, 7 jours, ce mois, mois dernier, ou dates libres) :
+  recettes − dépenses = reste, détail par coiffeur (coupes, recettes, pourboires),
+  par moyen de paiement, dépenses par catégorie, jour par jour, export Excel (CSV).
+- **Réservations / Clients** — comme avant. Passer un rendez-vous en « Terminé » pré-remplit le cahier.
 
-Pour changer un mot de passe : dans `store.js`, remplacer le `passHash` du compte par le hash SHA-256 du nouveau mot de passe (ex. sur https://emn178.github.io/online-tools/sha256.html).
+Règles :
+- Un **coiffeur** ne note que pour lui-même et ne voit que ses lignes. Il peut supprimer une ligne
+  saisie **le jour même** (erreur de frappe) ; après, seul le gérant peut.
+- Le **gérant** note pour n'importe quel coiffeur, voit tout et peut tout supprimer.
+- Les pourboires sont comptés à part : ils ne rentrent pas dans les recettes du salon.
+
+Base de données : le script `supabase/gestion.sql` crée les tables `cuts` et `expenses`
+et leurs fonctions. À exécuter une fois dans Supabase > SQL Editor.
 
 ---
 
